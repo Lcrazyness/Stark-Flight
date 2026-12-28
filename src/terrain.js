@@ -124,38 +124,3 @@ export function buildSky(scene) {
   };
 }
 
-// Simple palm tree for the coast.
-export function makePalm(seed = 0) {
-  const g = new THREE.Group();
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.9 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3e6b3a, roughness: 0.7, side: THREE.DoubleSide });
-  const h = 7 + (seed % 3);
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.25, h, 8), trunkMat);
-  trunk.position.y = h / 2;
-  trunk.rotation.z = ((seed % 5) - 2) * 0.04;
-  trunk.castShadow = true;
-  g.add(trunk);
-  for (let i = 0; i < 7; i++) {
-    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.5, 4, 4, 1, true), leafMat);
-    leaf.geometry.translate(0, -2, 0);
-    leaf.position.set(0, h, 0);
-    leaf.rotation.set(0.9, (i / 7) * Math.PI * 2 + seed, 0);
-    leaf.scale.set(1, 1, 0.35);
-    leaf.castShadow = true;
-    g.add(leaf);
-  }
-  return g;
-}
-
-export function makeCypress(seed = 0) {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 1, 6), new THREE.MeshStandardMaterial({ color: 0x5a4632 }));
-  trunk.position.y = 0.5;
-  g.add(trunk);
-  const crown = new THREE.Mesh(new THREE.ConeGeometry(1.3 + (seed % 3) * 0.2, 6 + (seed % 4), 10),
-    new THREE.MeshStandardMaterial({ color: 0x2f4f36, roughness: 0.9 }));
-  crown.position.y = 4;
-  crown.castShadow = true;
-  g.add(crown);
-  return g;
-}

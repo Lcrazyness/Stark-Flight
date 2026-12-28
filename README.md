@@ -40,3 +40,9 @@ Add `?debug` to the URL to expose `window.__sentinel` for automated testing.
 - `src/main.js` — game loop (see above)
 - `src/save.js` — save and settings persistence
 - `vendor/` — Three.js r160 (MIT, see `vendor/LICENSE-three.txt`) and its addons
+
+## Models (GLB)
+
+Suits, drones, and trees load from `assets/models/*.glb` (see `src/models.js`). They are generated from
+the authoring code in `src/armor.js` and `src/props.js` by `tools/export-models.html`; see `tools/README.md`.
+Suit palettes: Ember (Mk-1), Tide, Vanta, and a locked grey variant shown in the Suit Bay until unlocked.

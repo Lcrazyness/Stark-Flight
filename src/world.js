@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { buildTerrain, buildSky, heightAt, PLATEAU_Y, SEA_Y } from './terrain.js';
 import { buildEstate, buildRangeGround, buildWorkshop, POINTS } from './estate.js';
-import { PALETTES } from './armor.js';
+import { cloneModel } from './models.js';
 import { SUITS, isSuitUnlocked } from './suits.js';
 
 function mulberry32(seed) {
@@ -21,7 +21,7 @@ export const RING_POINTS = [
 ];
 
 // Standard color for the suit preview palette: unlocked suits show their own colors, others read as locked.
-const paletteFor = (save) => (id) => (isSuitUnlocked(id, save) ? PALETTES[id] ? id : 'tide' : 'locked');
+const paletteFor = (save) => (id) => (isSuitUnlocked(id, save) ? id : 'locked');
 
 export function buildWorld(scene, save) {
   const rand = mulberry32(2026);
@@ -58,27 +58,18 @@ export function buildWorld(scene, save) {
   }
 
   // Training drones over the range
-  const droneMatBase = new THREE.MeshStandardMaterial({ color: 0x3a4048, roughness: 0.4, metalness: 0.8, emissive: 0x000000 });
   const droneCenter = POINTS.range;
   function placeDrone(d, time) {
     const a = d.angle + time * 0.25 * d.spin;
     d.group.position.set(droneCenter.x + Math.cos(a) * 18, PLATEAU_Y + 5.5 + Math.sin(time * 1.3 + d.index) * 0.4, droneCenter.z + Math.sin(a) * 18);
     d.group.rotation.y = -a + Math.PI / 2;
   }
+  // Each drone is a clone of the drone GLB with its own core material, so hit flashes stay per drone.
   function createDrone(index) {
-    const g = new THREE.Group();
-    const coreMat = droneMatBase.clone();
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.6, 20, 14), coreMat);
-    core.castShadow = true;
-    g.add(core);
-    const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.05, 8, 32),
-      new THREE.MeshStandardMaterial({ color: 0xb8733a, metalness: 0.9, roughness: 0.25 }));
-    ringMesh.rotation.x = Math.PI / 2.4;
-    g.add(ringMesh);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0xff3b2e, emissive: 0xff3b2e, emissiveIntensity: 2 }));
-    eye.position.z = 0.5;
-    g.add(eye);
+    const g = cloneModel('drone');
+    const core = g.getObjectByName('core');
+    const coreMat = core.material.clone();
+    core.material = coreMat;
     const hitbox = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 8), new THREE.MeshBasicMaterial());
     g.add(hitbox);
     scene.add(g);

@@ -5,12 +5,16 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildArmor } from './armor.js';
+import { makeArmor } from './armor.js';
+import { loadModels } from './models.js';
 import { buildWorld } from './world.js';
 import { POINTS } from './estate.js';
 import { Player } from './player.js';
 import { SUITS, SUIT_ORDER, isSuitUnlocked } from './suits.js';
 import { loadSave, writeSave, defaultSave, clearSave } from './save.js';
+
+// Every GLB model is loaded before the world is built.
+await loadModels();
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -55,7 +59,7 @@ composer.addPass(new OutputPass());
 let save = loadSave();
 if (!isSuitUnlocked(save.selectedSuit, save)) save.selectedSuit = 'ember';
 const world = buildWorld(scene, save);
-let armor = buildArmor(save.selectedSuit);
+let armor = makeArmor(save.selectedSuit);
 scene.add(armor.root);
 const player = new Player(armor);
 player.applySuit(SUITS[save.selectedSuit].stats);
@@ -461,7 +465,7 @@ function selectSuit(id) {
   save.selectedSuit = id;
   writeSave(save);
   scene.remove(armor.root);
-  armor = buildArmor(id);
+  armor = makeArmor(id);
   scene.add(armor.root);
   player.rig = armor;
   player.applySuit(SUITS[id].stats);
@@ -653,7 +657,7 @@ function beginGame(fresh) {
   // Start from the estate; if the saved suit differs from the rig, rebuild it
   if (armor.palette !== save.selectedSuit) {
     scene.remove(armor.root);
-    armor = buildArmor(save.selectedSuit);
+    armor = makeArmor(save.selectedSuit);
     scene.add(armor.root);
     player.rig = armor;
   }

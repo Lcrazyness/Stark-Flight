@@ -1,8 +1,9 @@
 // Halcyon Point estate: cantilevered house on the bluff, pool terrace, garage with workshop door,
 // a flight board on the terrace, a range on the east lawn, and a separate interior workshop.
 import * as THREE from 'three';
-import { PLATEAU_Y, makePalm, makeCypress } from './terrain.js';
-import { PALETTES, buildArmor } from './armor.js';
+import { PLATEAU_Y } from './terrain.js';
+import { makeArmor } from './armor.js';
+import { cloneModel } from './models.js';
 
 export const POINTS = {
   spawn: new THREE.Vector3(-30, PLATEAU_Y, -12),
@@ -103,12 +104,12 @@ export function buildEstate(scene) {
 
   // Cypress lane along the drive, palms by the terrace
   for (let i = 0; i < 8; i++) {
-    const t = makeCypress(i);
+    const t = cloneModel('cypress');
     t.position.set(-12 + (i % 2) * 14, PLATEAU_Y, -4 - i * 7);
     group.add(t);
   }
   for (let i = 0; i < 6; i++) {
-    const p = makePalm(i);
+    const p = cloneModel('palm');
     p.position.set(-98 + (i % 3) * 4, PLATEAU_Y, -60 + Math.floor(i / 3) * 40 + (i * 3));
     group.add(p);
   }
@@ -224,7 +225,7 @@ export function buildWorkshop(scene, paletteOf) {
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 0.3, 24), mats.dark);
     base.position.y = 0.15;
     stand.add(base);
-    const rig = buildArmor(paletteOf(id));
+    const rig = makeArmor(paletteOf(id));
     rig.root.position.set(0, 0.3, 0);
     stand.add(rig.root);
     rig.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
@@ -235,7 +236,7 @@ export function buildWorkshop(scene, paletteOf) {
   function refreshDisplays() {
     for (const d of displays) {
       d.stand.remove(d.rig.root);
-      d.rig = buildArmor(paletteOf(d.id));
+      d.rig = makeArmor(paletteOf(d.id));
       d.rig.root.position.set(0, 0.3, 0);
       d.rig.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       d.stand.add(d.rig.root);

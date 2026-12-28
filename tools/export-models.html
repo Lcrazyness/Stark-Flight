@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Export models</title>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js", "three/addons/": "../vendor/addons/" } }</script>
+</head><body>
+<script type="module">
+// Authoring tool: builds each model in code and exports it to GLB.
+// Run it in a browser (see tools/README.md); the game loads the resulting files from assets/models/.
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { buildArmorModel } from '../src/armor.js';
+import { buildDroneModel, buildPalmModel, buildCypressModel } from '../src/props.js';
+
+const jobs = {
+  suit_ember: () => buildArmorModel('ember'),
+  suit_tide: () => buildArmorModel('tide'),
+  suit_vanta: () => buildArmorModel('vanta'),
+  suit_locked: () => buildArmorModel('locked'),
+  drone: buildDroneModel,
+  palm: buildPalmModel,
+  cypress: buildCypressModel,
+};
+
+window.exportAll = async () => {
+  const out = {};
+  for (const [name, build] of Object.entries(jobs)) {
+    const exporter = new GLTFExporter();
+    const buffer = await exporter.parseAsync(build(), { binary: true, onlyVisible: false });
+    const bytes = new Uint8Array(buffer);
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    out[name] = btoa(s);
+  }
+  return out;
+};
+window.exportReady = true;
+</script>
+</body></html>
