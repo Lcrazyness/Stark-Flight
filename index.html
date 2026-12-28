@@ -13,12 +13,13 @@
   <canvas id="game"></canvas>
 
   <div id="hurt"></div>
+  <div id="fade"></div>
 
   <div id="hud" class="hidden">
     <div id="crosshair"></div>
 
     <div id="mission" class="panel">
-      <div class="label">MISSION</div>
+      <div class="label" id="areaName">HALCYON POINT</div>
       <div id="missionTitle" class="title"></div>
       <ul id="objectives"></ul>
     </div>
@@ -30,6 +31,7 @@
     </div>
 
     <div id="status" class="panel">
+      <div class="suitname" id="suitName">EMBER Mk-1</div>
       <div class="bar"><span>HEALTH</span><i id="barHealth"></i></div>
       <div class="bar"><span>INTEGRITY</span><i id="barIntegrity" class="integrity"></i></div>
       <div class="bar"><span>ENERGY</span><i id="barEnergy" class="energy"></i></div>
@@ -46,6 +48,14 @@
     <div id="downOverlay"><div>SUIT DOWN — REBOOTING</div></div>
   </div>
 
+  <section id="suitPanel" class="screen hidden">
+    <div class="menu-wrap wide">
+      <div class="brand small">SUIT BAY</div>
+      <div class="suit-list" id="suitList"></div>
+      <nav class="buttons"><button data-action="close-suit">Close</button></nav>
+    </div>
+  </section>
+
   <section id="menu" class="screen">
     <div class="menu-wrap">
       <div class="brand">SENTINEL</div>
@@ -59,6 +69,7 @@
       </nav>
       <div class="meta">
         <div id="bestRange">Best Range Clearance: —</div>
+        <div id="bestSea">Best Sea Trials: —</div>
         <div id="dronesDowned">Training drones downed: 0</div>
       </div>
     </div>
@@ -84,6 +95,7 @@
           <input id="sens" type="range" min="20" max="300" step="5" value="100">
         </label>
         <label class="check"><input id="invert" type="checkbox"> Invert vertical look</label>
+        <label class="check"><input id="bloom" type="checkbox"> Bloom and glow (turn off on slow machines)</label>
         <button id="clearSave" class="danger">Erase saved progress</button>
       </div>
       <nav class="buttons"><button data-go="menu">Back</button></nav>
@@ -100,10 +112,10 @@
         <tr><td>Descend</td><td>Left Ctrl</td></tr>
         <tr><td>Sprint / boost</td><td>Shift (boost drains energy in the air)</td></tr>
         <tr><td>Draw / holster repulsor</td><td>1</td></tr>
-        <tr><td>Draw / holster missiles</td><td>2 (unlocks after Range Clearance)</td></tr>
+        <tr><td>Draw / holster missiles</td><td>2 (Tide and Vanta only, after Range Clearance)</td></tr>
         <tr><td>Holster all</td><td>0</td></tr>
         <tr><td>Fire</td><td>Left mouse (repulsor), Right mouse (missile)</td></tr>
-        <tr><td>Interact</td><td>E</td></tr>
+        <tr><td>Interact (doors, consoles)</td><td>E</td></tr>
         <tr><td>Pause</td><td>Escape</td></tr>
       </table>
       <nav class="buttons"><button data-go="menu">Back</button></nav>
@@ -116,7 +128,7 @@
       <div class="credits">
         <p>SENTINEL: Ascent is an original game made for this project.</p>
         <p>Rendering: Three.js (MIT License, see vendor/LICENSE-three.txt).</p>
-        <p>All models, textures, and text are procedurally generated in this repository.</p>
+        <p>All models, textures, terrain, and text are generated in code in this repository.</p>
       </div>
       <nav class="buttons"><button data-go="menu">Back</button></nav>
     </div>

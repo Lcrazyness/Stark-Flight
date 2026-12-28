@@ -1,11 +1,11 @@
-// Suit controller: walking, jumping, thruster flight, energy, weapon draw/holster, and collision.
+// Suit controller: walking, jumping, thruster flight, energy, weapon draw/holster, terrain and collision.
 import * as THREE from 'three';
 
 const GRAVITY = 24;
 const RADIUS = 0.45;
 const HEIGHT = 1.9;
-const BOUNDS = 420;
-const SPAWN = new THREE.Vector3(0, 0, 10);
+const BOUNDS = 1000;   // wide enough for the workshop, which sits away from the estate
+const SEA_Y = -2.5;
 
 const lerpAngle = (a, b, t) => {
   const d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
@@ -14,37 +14,58 @@ const lerpAngle = (a, b, t) => {
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export class Player {
-  constructor(rig, colliders) {
+  constructor(rig) {
     this.rig = rig;
-    this.colliders = colliders;
-    this.pos = SPAWN.clone();
+    this.colliders = [];
+    this.groundFn = () => 0;
+    this.pos = new THREE.Vector3();
     this.vel = new THREE.Vector3();
     this.facing = 0;
     this.speed = 0;
-    this.reset();
+    this.suitStats = null;
+    this.applySuit({ integrity: 100, energy: 100, thrust: 1, boost: 1, speed: 1, repulsor: 26, missiles: 6 });
+    this.reset(new THREE.Vector3(0, 0, 0));
   }
 
-  reset() {
-    this.pos.copy(SPAWN);
+  // Stats come from the equipped suit (see suits.js).
+  applySuit(stats) {
+    this.suitStats = stats;
+    this.maxIntegrity = stats.integrity;
+    this.maxEnergy = stats.energy;
+    this.thrustPower = stats.thrust;
+    this.boostPower = stats.boost;
+    this.speedFactor = stats.speed;
+    this.repulsorDamage = stats.repulsor;
+    this.maxMissiles = stats.missiles;
+  }
+
+  setEnvironment(colliders, groundFn) {
+    this.colliders = colliders;
+    this.groundFn = groundFn;
+  }
+
+  reset(spawn) {
+    if (spawn) this.pos.copy(spawn);
     this.vel.set(0, 0, 0);
     this.grounded = true;
     this.thrusting = false;
     this.boosting = false;
-    this.energy = 100;
     this.health = 100;
-    this.integrity = 100;
+    this.integrity = this.maxIntegrity;
+    this.energy = this.maxEnergy;
     this.equipped = 'none';
     this.equipTarget = 'none';
     this.equipTimer = 0;
     this.cooldown = 0;
-    this.missiles = 6;
+    this.missiles = this.maxMissiles;
     this.rig.setWeapon('none');
     this.rig.root.position.copy(this.pos);
   }
 
   // Integrity consequences: damaged suits thrust weaker and repulsors hit softer.
-  thrustMultiplier() { return this.integrity < 25 ? 0.6 : this.integrity < 50 ? 0.8 : 1; }
-  repulsorMultiplier() { return this.integrity < 25 ? 0.5 : 1; }
+  get integrityPct() { return this.integrity / this.maxIntegrity; }
+  thrustMultiplier() { return this.integrityPct < 0.25 ? 0.6 : this.integrityPct < 0.5 ? 0.8 : 1; }
+  repulsorMultiplier() { return this.integrityPct < 0.25 ? 0.5 : 1; }
 
   // Press once to draw, press again to holster. Drawing takes time; holstering is instant.
   requestWeapon(kind) {
@@ -87,9 +108,9 @@ export class Player {
 
     const onGround = this.grounded;
     this.boosting = !!inp.boost && (onGround || this.energy > 0);
-    let target = onGround ? (this.boosting ? 9.5 : 5.8) : (this.boosting ? 34 : 17);
+    let target = onGround ? (this.boosting ? 9.5 : 5.8) : (this.boosting ? 34 * this.boostPower : 17);
     if (this.equipped !== 'none') target *= 0.8;
-    target *= this.thrustMultiplier();
+    target *= this.thrustMultiplier() * this.speedFactor;
     const k = 1 - Math.exp(-(onGround ? 14 : 3.5) * dt);
     this.vel.x += (wx * target - this.vel.x) * k;
     this.vel.z += (wz * target - this.vel.z) * k;
@@ -100,7 +121,7 @@ export class Player {
     } else {
       this.thrusting = !!inp.thrust && this.energy > 0;
       let ay = -GRAVITY;
-      if (this.thrusting) ay += 30 * this.thrustMultiplier();
+      if (this.thrusting) ay += 30 * this.thrustPower * this.thrustMultiplier();
       if (inp.descend) ay -= 18;
       this.vel.y += ay * dt;
       this.vel.y *= 1 - 0.4 * dt;
@@ -109,7 +130,7 @@ export class Player {
     // Energy: thrusters and boost drain, ground recharges fast, gliding recharges slowly.
     const drain = (this.thrusting ? 18 : 0) + (this.boosting && !onGround ? 28 : 0);
     if (drain > 0) this.energy = Math.max(0, this.energy - drain * dt);
-    else if (!inp.thrust || onGround) this.energy = Math.min(100, this.energy + (onGround ? 30 : 5) * dt);
+    else if (!inp.thrust || onGround) this.energy = Math.min(this.maxEnergy, this.energy + (onGround ? 30 : 5) * dt);
 
     // Integrate and resolve collisions
     this.pos.x += this.vel.x * dt;
@@ -166,7 +187,7 @@ export class Player {
   }
 
   resolveVertical() {
-    let ground = 0;
+    let ground = this.groundFn(this.pos.x, this.pos.z);
     for (const b of this.colliders) {
       if (this.pos.x < b.min.x - RADIUS || this.pos.x > b.max.x + RADIUS) continue;
       if (this.pos.z < b.min.z - RADIUS || this.pos.z > b.max.z + RADIUS) continue;
@@ -184,4 +205,7 @@ export class Player {
       this.grounded = false;
     }
   }
+
+  // Splashing into the sea ends a flight attempt.
+  get inSea() { return this.pos.y < SEA_Y - 0.5; }
 }
