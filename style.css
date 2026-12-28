@@ -81,3 +81,18 @@ button.danger { border-left-color: #e0584a; }
 #downOverlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
   background: rgba(0,0,0,0.55); font-size: 28px; letter-spacing: 0.3em; color: #ff8d7f; }
 #downOverlay.show { display: flex; }
+
+/* ---------- Suit Bay, travel fade, suit name, bloom toggle ---------- */
+#fade { position: fixed; inset: 0; background: #05090c; opacity: 0; pointer-events: none; z-index: 20; transition: opacity 0.35s ease; }
+#fade.on { opacity: 1; }
+.suit-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; text-align: left; }
+.suit-row { background: var(--panel); border: 1px solid var(--edge); padding: 14px 16px; }
+.suit-row.selected { border-color: var(--teal); box-shadow: inset 0 0 0 1px rgba(55,214,208,0.3); }
+.suit-row.locked { opacity: 0.55; }
+.suit-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; letter-spacing: 0.06em; }
+.suit-head span { font-size: 11px; letter-spacing: 0.2em; color: var(--copper); text-transform: uppercase; }
+.suit-blurb { color: #b4c9ce; font-size: 13px; margin: 6px 0 8px; line-height: 1.5; }
+.suit-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #8fb3b9; }
+.suit-row button { margin-top: 10px; padding: 8px 14px; font-size: 13px; }
+.suitname { font-size: 13px; font-weight: 700; letter-spacing: 0.18em; color: var(--copper); margin-bottom: 8px; }
+#areaName { letter-spacing: 0.2em; }
