@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SENTINEL: Ascent</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hurt"></div>
+
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+
+    <div id="mission" class="panel">
+      <div class="label">MISSION</div>
+      <div id="missionTitle" class="title"></div>
+      <ul id="objectives"></ul>
+    </div>
+
+    <div id="flight" class="panel small">
+      <div>ALT <b id="alt">0.0</b> m</div>
+      <div>SPD <b id="spd">0.0</b> m/s</div>
+      <div>STATE <b id="state">GROUNDED</b></div>
+    </div>
+
+    <div id="status" class="panel">
+      <div class="bar"><span>HEALTH</span><i id="barHealth"></i></div>
+      <div class="bar"><span>INTEGRITY</span><i id="barIntegrity" class="integrity"></i></div>
+      <div class="bar"><span>ENERGY</span><i id="barEnergy" class="energy"></i></div>
+    </div>
+
+    <div id="weapons" class="panel">
+      <div id="wRepulsor" class="slot">1 · REPULSOR</div>
+      <div id="wMissile" class="slot">2 · MISSILES <span id="missiles">6</span></div>
+      <div id="wState" class="state">HOLSTERED</div>
+    </div>
+
+    <div id="prompt"></div>
+    <div id="toast"></div>
+    <div id="downOverlay"><div>SUIT DOWN — REBOOTING</div></div>
+  </div>
+
+  <section id="menu" class="screen">
+    <div class="menu-wrap">
+      <div class="brand">SENTINEL</div>
+      <div class="subbrand">ASCENT — a flight &amp; combat test campaign</div>
+      <nav class="buttons">
+        <button data-action="new">New Game</button>
+        <button id="btnContinue" data-action="continue">Continue</button>
+        <button data-go="settings">Settings</button>
+        <button data-go="controls">Controls</button>
+        <button data-go="credits">Credits</button>
+      </nav>
+      <div class="meta">
+        <div id="bestRange">Best Range Clearance: —</div>
+        <div id="dronesDowned">Training drones downed: 0</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pause" class="screen hidden">
+    <div class="menu-wrap">
+      <div class="brand small">PAUSED</div>
+      <nav class="buttons">
+        <button data-action="resume">Resume</button>
+        <button data-go="settings">Settings</button>
+        <button data-go="controls">Controls</button>
+        <button data-action="quit">Save &amp; Return to Menu</button>
+      </nav>
+    </div>
+  </section>
+
+  <section id="settings" class="screen hidden">
+    <div class="menu-wrap">
+      <div class="brand small">SETTINGS</div>
+      <div class="form">
+        <label>Mouse sensitivity <span id="sensLabel">100%</span>
+          <input id="sens" type="range" min="20" max="300" step="5" value="100">
+        </label>
+        <label class="check"><input id="invert" type="checkbox"> Invert vertical look</label>
+        <button id="clearSave" class="danger">Erase saved progress</button>
+      </div>
+      <nav class="buttons"><button data-go="menu">Back</button></nav>
+    </div>
+  </section>
+
+  <section id="controls" class="screen hidden">
+    <div class="menu-wrap wide">
+      <div class="brand small">CONTROLS</div>
+      <table class="keys">
+        <tr><td>Move</td><td>W A S D</td></tr>
+        <tr><td>Look</td><td>Mouse (click the game to capture)</td></tr>
+        <tr><td>Jump / thrust up</td><td>Space (hold in the air)</td></tr>
+        <tr><td>Descend</td><td>Left Ctrl</td></tr>
+        <tr><td>Sprint / boost</td><td>Shift (boost drains energy in the air)</td></tr>
+        <tr><td>Draw / holster repulsor</td><td>1</td></tr>
+        <tr><td>Draw / holster missiles</td><td>2 (unlocks after Range Clearance)</td></tr>
+        <tr><td>Holster all</td><td>0</td></tr>
+        <tr><td>Fire</td><td>Left mouse (repulsor), Right mouse (missile)</td></tr>
+        <tr><td>Interact</td><td>E</td></tr>
+        <tr><td>Pause</td><td>Escape</td></tr>
+      </table>
+      <nav class="buttons"><button data-go="menu">Back</button></nav>
+    </div>
+  </section>
+
+  <section id="credits" class="screen hidden">
+    <div class="menu-wrap">
+      <div class="brand small">CREDITS</div>
+      <div class="credits">
+        <p>SENTINEL: Ascent is an original game made for this project.</p>
+        <p>Rendering: Three.js (MIT License, see vendor/LICENSE-three.txt).</p>
+        <p>All models, textures, and text are procedurally generated in this repository.</p>
+      </div>
+      <nav class="buttons"><button data-go="menu">Back</button></nav>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
